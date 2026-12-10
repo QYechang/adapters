@@ -171,8 +171,8 @@ class AnalysisTests(unittest.TestCase):
 
     def test_all_committed_environment_manifests_have_parity_splits(self):
         fixtures = Path(__file__).resolve().parents[1] / "src/balrog/fixtures"
-        for name, count in (("babyai", 50), ("babaisai", 120), ("textworld", 30),
-                            ("crafter", 10), ("nle", 5), ("minihack", 40)):
+        for name, count in (("babyai", 4), ("babaisai", 6), ("textworld", 3),
+                            ("crafter", 1), ("nle", 1), ("minihack", 3)):
             with self.subTest(environment=name):
                 path = fixtures / ("manifest.json" if name == "babyai" else name + "_manifest.json")
                 manifest = analyze.load_manifest(path, "parity")

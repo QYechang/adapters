@@ -12,12 +12,14 @@ FIXTURES = Path(__file__).resolve().parents[1] / "src/balrog/fixtures"
 SDK_PACKAGES = ("openai", "anthropic", "google-genai", "omegaconf", "tqdm")
 
 
-def frozen_scope(name):
+def frozen_scope(name, split="full"):
     path = FIXTURES / ("manifest.json" if name == "babyai" else name + "_manifest.json")
     manifest = read_json(path)
     task_ids = [case["episode"]["task_id"] for case in manifest["cases"]]
     require(len(task_ids) == COUNTS[name] and len(task_ids) == len(set(task_ids)), "Invalid packaged frozen scope")
     require(manifest["splits"]["full"] == task_ids, "Packaged full split differs from frozen cases")
+    if split == "parity":
+        task_ids = read_json(FIXTURES / "parity_ids.json")[name]
     return {"sha256": hashlib.sha256(path.read_bytes()).hexdigest(), "task_ids": task_ids,
             "task_ids_sha256": canonical_hash(task_ids), "source_commits": manifest["source_commits"]}
 
@@ -46,7 +48,8 @@ def aggregate(analyses):
         require(name in COUNTS and name not in by_env, "Unknown or duplicate environment")
         require(analysis.get("kind") == name + "_parity_analysis" and analysis.get("analysis_only") is True,
                 "Use validated environment analysis artifacts")
-        expected = frozen_scope(name)
+        require(manifest.get("split") == analyses[0]["manifest"]["split"], "Mixed suite splits")
+        expected = frozen_scope(name, manifest.get("split"))
         require(manifest.get("split") in {"full", "parity"}, "Use the complete frozen environment split")
         for key in ("sha256", "task_ids", "task_ids_sha256"):
             require(manifest.get(key) == expected[key], "Frozen environment scope differs: " + name + ": " + key)
@@ -79,14 +82,16 @@ def aggregate(analyses):
     native, harbor = summary(values["native"]), summary(values["harbor"])
     return {"schema_version": 1, "kind": "balrog_six_environment_parity_analysis", "analysis_only": True,
             "metric": "Arithmetic mean of six native environment progression means",
-            "environment_weights": {name: 1/6 for name in COUNTS}, "episodes_per_suite_run": 255,
+            "environment_weights": {name: 1/6 for name in COUNTS}, "episodes_per_suite_run": sum(
+                len(a["manifest"]["task_ids"]) for a in analyses),
+            "paired_run_mse": sum((a - b) ** 2 for a, b in zip(values["native"], values["harbor"])) / runs,
             "number_of_runs_per_side": runs, "native": native, "harbor": harbor,
             "run_score_ranges_overlap": native["max"] >= harbor["min"] and harbor["max"] >= native["min"],
             "environment_run_arrays": {name: {side: by_env[name][side]["runs"] for side in ("native", "harbor")} for name in COUNTS},
             "agent_model_settings": settings, "balrog_revision": revision,
             "runner_sha256": runner, "model_sdk_versions": sdk,
             "environment_manifest_sha256": {name: by_env[name]["manifest"]["sha256"] for name in COUNTS},
-            "note": "Equal environment weights; never use the flat 255-trial Harbor mean. No approval or publication is implied."}
+            "note": "Equal environment weights; never use the flat trial Harbor mean. No approval or publication is implied."}
 
 
 def main():

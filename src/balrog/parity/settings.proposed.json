@@ -7,7 +7,7 @@
   },
   "client": {
     "client_name": "openai",
-    "model_id": "gpt-4o-mini-2024-07-18",
+    "model_id": "deepseek-flash",
     "generate_kwargs": {
       "temperature": 1,
       "max_tokens": 8192

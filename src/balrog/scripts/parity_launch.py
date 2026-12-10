@@ -79,6 +79,13 @@ def select_episodes(environment, split="sanity", *, selection_plan=None, task_id
     selected_ids = [e["task_id"] for e in eligible]
     selection_mode = "legacy_seed_zero_per_type" if split == "sanity" else "full_manifest"
     provenance = {}
+    groups = read_json(Path(package) / "fixtures/parity_ids.json")
+    formal = _ids([i for env in ENVIRONMENTS for i in groups[env]], "parity subset")
+    if split == "parity":
+        eligible = [e for e in episodes if e["task_id"] in groups[environment]]
+        selected_ids = [e["task_id"] for e in eligible]
+        _require(selected_ids == groups[environment], "Parity subset differs from manifest order")
+        selection_mode = "parity_subset"
     if selection_plan:
         plan = read_json(selection_plan)
         scope = plan["scope"]
@@ -102,7 +109,9 @@ def select_episodes(environment, split="sanity", *, selection_plan=None, task_id
         _require(set(sanity) <= set(all_ids), "Unknown task ID in plan sanity")
         _require({available[i]["env_name"] for i in sanity} == set(ENVIRONMENTS) and
                  all(available[i]["seed"] == 0 for i in sanity), "Plan sanity must span six environments at seed 0")
-        global_ids = sanity if split == "sanity" else all_ids
+        _require(scope["parity_task_ids"] == formal and len(formal) == scope["parity_episodes_per_side"] == 18
+                 and set(sanity) <= set(formal) <= set(all_ids), "Plan differs from packaged parity subset")
+        global_ids = {"sanity": sanity, "parity": formal, "full": all_ids}[split]
         selected_ids = [i for i in global_ids if available[i]["env_name"] == environment]
         selection_mode = "selection_plan"
         provenance = {"selection_file_sha256": file_sha256(selection_plan),

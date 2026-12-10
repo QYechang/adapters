@@ -169,6 +169,10 @@ def load_manifest() -> dict:
     return manifest
 
 
+def parity_ids(environment):
+    return json.loads((PACKAGE_DIR / "fixtures/parity_ids.json").read_text(encoding="utf-8"))[environment]
+
+
 def select_cases(split: str, task_ids: list[str] | None, limit: int | None) -> list[dict]:
     if limit is not None and limit < 0:
         raise ValueError("--limit must be nonnegative")
@@ -176,7 +180,7 @@ def select_cases(split: str, task_ids: list[str] | None, limit: int | None) -> l
     if split not in manifest["splits"]:
         raise ValueError(f"Unknown split: {split}; choose full, sanity, or parity")
     available = set(manifest["splits"]["full"])
-    selected = set(manifest["splits"][split])
+    selected = set(parity_ids("babyai") if split == "parity" else manifest["splits"][split])
     if task_ids:
         unknown = set(task_ids) - available
         if unknown:

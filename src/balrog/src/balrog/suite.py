@@ -10,7 +10,7 @@ import shutil
 import tempfile
 
 from .adapter import (BALROG_COMMIT, PACKAGE_DIR, _check_plain_tree, _is_link,
-                      _source_archive, _write_json, load_manifest)
+                      _source_archive, _write_json, load_manifest, parity_ids)
 from .runtime_locks import stage_runtime_lock
 
 ENVIRONMENTS = ("babyai", "babaisai", "textworld", "crafter", "nle", "minihack")
@@ -65,7 +65,10 @@ def select_suite_cases(environments, split="full", task_ids=None, limit=None):
         raise ValueError("Invalid split or limit")
     cases = []
     for env_name in names:
+        subset = set(parity_ids(env_name)) if split == "parity" else None
         for original in load_environment_manifest(env_name)["cases"]:
+            if subset is not None and original["episode"]["task_id"] not in subset:
+                continue
             case = {**original, "episode": {"env_name": env_name, **original["episode"]}}
             if split != "sanity" or case["episode"]["seed"] == 0:
                 cases.append(case)

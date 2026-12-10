@@ -47,7 +47,7 @@ class GeneratorTests(unittest.TestCase):
     def test_scope_and_splits_are_fixed_and_balanced(self):
         full = adapter.select_cases("full", None, None)
         self.assertEqual(len(full), 50)
-        self.assertEqual(full, adapter.select_cases("parity", None, None))
+        self.assertEqual(full[:4], adapter.select_cases("parity", None, None))
         sanity = adapter.select_cases("sanity", None, None)
         self.assertEqual(len(sanity), 5)
         self.assertEqual({c["episode"]["seed"] for c in sanity}, {0})

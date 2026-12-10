@@ -33,6 +33,21 @@ def fixtures():
 
 
 class SuiteAggregationTest(unittest.TestCase):
+    def test_subset_mse_and_mixed_scope(self):
+        rows = fixtures()
+        subset = json.loads((Path(__file__).resolve().parents[1] / "src/balrog/fixtures/parity_ids.json").read_text())
+        for row in rows:
+            m = row["manifest"]
+            ids = subset[m["env_name"]]
+            m.update(split="parity", task_ids=ids, task_ids_sha256=canonical_hash(ids))
+        rows[0]["harbor"] = summary([1, 0, 0])
+        result = aggregate(rows)
+        self.assertEqual(result["episodes_per_suite_run"], 18)
+        self.assertAlmostEqual(result["paired_run_mse"], 1 / 108)
+        rows[-1] = fixtures()[-1]
+        with self.assertRaises(ValidationError):
+            aggregate(rows)
+
     def test_large_environment_does_not_dominate_overall_score(self):
         result = aggregate(fixtures())
         self.assertAlmostEqual(result["native"]["mean"], 1/6)

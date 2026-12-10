@@ -63,7 +63,8 @@ class LauncherTests(unittest.TestCase):
             self.assertEqual(metadata["episodes"], len(selected))
             all_cases, _ = launch.select_episodes(env, "full", selection_plan=PLAN)
             same, _ = launch.select_episodes(env, "parity", selection_plan=PLAN)
-            self.assertEqual(all_cases, same)
+            self.assertEqual(same, [e for e in all_cases if e["task_id"] in expected["scope"]["parity_task_ids"]])
+            self.assertEqual(same, launch.select_episodes(env, "parity")[0])
             self.assertEqual([e["task_id"] for e in all_cases], expected["scope"]["environments"][env]["task_ids"])
             full += all_cases
             legacy += launch.select_episodes(env)[0]

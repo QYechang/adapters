@@ -1,4 +1,4 @@
-"""Generate and inspect the proposed ten-task sanity set without model execution.
+"""Generate and inspect the proposed sanity or formal subset without model execution.
 
 This command reads public settings, archives pinned local sources and validates
 Harbor configurations. It never reads credentials, builds/runs a container, or
@@ -42,20 +42,21 @@ def prepare(args):
     if any(p.is_symlink() or p.is_junction() for p in (output, *output.parents)):
         raise ValueError("Preparation path must not traverse a symlink or junction")
     settings, settings_metadata = load_settings(args.settings)
+    split = getattr(args, "split", "sanity")
     selected = {
-        env: select_episodes(env, "sanity", selection_plan=args.selection_plan)
+        env: select_episodes(env, split, selection_plan=args.selection_plan)
         for env in ENVIRONMENTS
     }
     ids = [e["task_id"] for episodes, _ in selected.values() for e in episodes]
-    if len(ids) != len(set(ids)) or len(ids) != 10:
-        raise ValueError("This preparation command requires the proposed ten unique sanity tasks")
+    if len(ids) != len(set(ids)) or len(ids) != {"sanity": 10, "parity": 18}[split]:
+        raise ValueError("This preparation command requires the declared unique tasks")
     # Validate the installed JobConfig and version before creating any outputs.
     version = harbor_version()
     jobs = {
         env: {platform: build_harbor_job(
             dataset=output / "datasets" / env, settings_path=args.settings,
             model_id=settings["client"]["model_id"], jobs_dir=output / "jobs",
-            job_name="sanity-" + env, concurrency=1, episode_timeout=None,
+            job_name=split + "-" + env, concurrency=1, episode_timeout=None,
             environment_type=platform,
         ) for platform in ("docker", "daytona")} for env in ENVIRONMENTS
     }
@@ -64,7 +65,7 @@ def prepare(args):
     for env, (episodes, selection) in selected.items():
         dataset = output / "datasets" / env
         generated = BALROGAdapter(
-            output_dir=dataset, environments=[env], split="sanity",
+            output_dir=dataset, environments=[env], split=split,
             task_ids=[e["task_id"] for e in episodes],
             benchmark_source=args.benchmark_source, minigrid_source=args.minigrid_source,
             assets_dir=args.assets_dir,
@@ -96,7 +97,8 @@ def prepare(args):
                      "native_build_context_sha256": native["build_context_sha256"],
                      "preview": "previews/" + env + ".json"})
     receipt = {
-        "status": "TEN_TASK_OFFLINE_PREPARATION_PASSED",
+        "status": "TEN_TASK_OFFLINE_PREPARATION_PASSED" if split == "sanity" else "PARITY_SUBSET_PREPARED",
+        "split": split,
         "task_ids": ids, "episodes": len(ids), "environments": rows,
         "harbor_version": version, "selection_plan_sha256": file_sha256(args.selection_plan),
         "settings_file_sha256": settings_metadata["settings_file_sha256"],
@@ -120,6 +122,7 @@ def main():
     parser.add_argument("--benchmark-source", type=Path, default=default_source_directory("BALROG"))
     parser.add_argument("--minigrid-source", type=Path, default=default_source_directory("minigrid-source"))
     parser.add_argument("--assets-dir", type=Path, required=True)
+    parser.add_argument("--split", choices=("sanity", "parity"), default="sanity")
     args = parser.parse_args()
     try:
         receipt = prepare(args)

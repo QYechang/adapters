@@ -62,6 +62,10 @@ def load_manifest(path, split):
     splits = manifest.get("splits")
     require(isinstance(splits, dict) and split in splits, f"Manifest has no split: {split}")
     task_ids = splits[split]
+    subset = path.with_name("parity_ids.json")
+    if split == "parity" and subset.is_file():
+        env = manifest["cases"][0]["episode"].get("env_name", "babyai")
+        task_ids = read_json(subset)[env]
     require(isinstance(task_ids, list) and task_ids, "Manifest split must not be empty")
     require(all(isinstance(task, str) and task for task in task_ids), "Invalid task IDs in manifest")
     require(len(task_ids) == len(set(task_ids)), "Manifest split contains duplicate tasks")
@@ -360,6 +364,7 @@ def analyze(manifest_path, pairs, split="parity"):
         "provenance": {**expected_provenance, "runtime_versions_by_side": expected_runtime,
                        "initial_prompt_sha256_by_task": expected_prompts},
         "native": native_stats, "harbor": harbor_stats, "run_score_ranges_overlap": overlap,
+        "paired_run_mse": statistics.mean((a - b) ** 2 for a, b in zip(native_means, harbor_means)),
         "token_totals": totals, "paired_runs": paired_runs, "per_task": per_task,
     }
 
