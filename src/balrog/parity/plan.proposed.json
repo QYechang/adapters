@@ -372,7 +372,7 @@
     "modality": "text only",
     "episodes_per_full_run": 255,
     "sanity_episodes_per_side": 10,
-    "selection": "18/255 (7.06%). Seed 0 per family. Retain the ten sanity families and add pickup, open, four single/two-room Baba variants, coin collection and medium Boxoban for mechanic coverage. No model results used.",
+    "selection": "22/255 (8.63%). Retain the ten sanity cases and eight additional seed-0 families for mechanic coverage. Add seeds 1 and 2 for Crafter and NetHack to sample multiple worlds in each single-family environment. No model results used.",
     "sanity": "Ten predetermined seed-0 cases span all six environments and several interaction families. Selection is based on coverage, not observed success. Sanity executions are excluded from formal statistics.",
     "excluded": [
       "Image/VLM evaluation",
@@ -407,12 +407,16 @@
       "textworld-the-cooking-game-seed-0",
       "textworld-coin-collector-seed-0",
       "crafter-default-seed-0",
+      "crafter-default-seed-1",
+      "crafter-default-seed-2",
       "nle-nethackchallenge-v0-seed-0",
+      "nle-nethackchallenge-v0-seed-1",
+      "nle-nethackchallenge-v0-seed-2",
       "minihack-boxoban-medium-v0-seed-0",
       "minihack-mazewalk-9x9-v0-seed-0",
       "minihack-quest-easy-v0-seed-0"
     ],
-    "parity_episodes_per_side": 18
+    "parity_episodes_per_side": 22
   },
   "primary_experiment": {
     "original_agent": "upstream BALROG naive",
@@ -503,23 +507,36 @@
   "platform": "Daytona",
   "schedule": {
     "sanity_per_side": 10,
-    "formal_per_side_per_run": 18,
+    "formal_per_side_per_run": 22,
     "runs_per_side": 3,
-    "formal_episodes": 108,
-    "total_episodes": 128,
+    "formal_episodes": 132,
+    "total_episodes": 152,
     "order": "Paired sanity, paired run 1, then paired runs 2 and 3. Exclude sanity. No supplementary CLI runs scheduled.",
     "concurrency": 1,
     "job_retries": 0
   },
   "estimate": {
-    "assumed_calls_per_episode": 100,
     "input_tokens_per_call": 2000,
     "output_tokens_per_call": 200,
     "peak_usd_per_million_input": 0.3,
     "peak_usd_per_million_output": 1.2,
-    "estimated_usd": 10.752,
+    "estimated_usd": 32.256,
     "source": "https://api-docs.deepseek.com/quick_start/pricing/",
-    "caveat": "Illustrative only. Re-estimate from sanity including retries, reasoning and long NLE episodes. Excludes Daytona."
+    "caveat": "Illustrative only. Re-estimate from sanity including retries, reasoning and long NLE episodes. Excludes Daytona.",
+    "episodes_by_group": {
+      "other": 112,
+      "crafter": 20,
+      "nle": 20
+    },
+    "assumed_calls_per_episode_by_group": {
+      "other": 75,
+      "crafter": 500,
+      "nle": 1000
+    },
+    "sanity_usd": 3.528,
+    "formal_usd": 28.728,
+    "scenario_100_calls_each_usd": 12.768,
+    "scenario_10000_calls_nle_only_other_assumptions_unchanged_usd": 183.456
   },
   "statistics": {
     "metric": "Native progression. Average within environment, then equally across six environments. Report both sides mean and sample SEM over three repeats.",

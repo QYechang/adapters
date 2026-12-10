@@ -161,7 +161,7 @@ Initial source preparation needs Git and network access; none of these commands 
 | Split | Selection within the requested environments |
 |-------|---------------------------------------------|
 | `full` | All predetermined cases; 255 with `--environments all` |
-| `parity` | 18 fixed cases with `--environments all`, see the linked sample |
+| `parity` | 22 fixed cases with `--environments all`, see the linked sample |
 | `sanity` | Seed 0 for every task family; 58 with `--environments all` |
 
 `--task-ids` selects within the split; `--limit` then takes the first N selected cases in manifest order. `--limit 0` generates nothing. Existing task directories require `--overwrite`; all destinations are preflighted and output paths through symlinks or junctions are rejected. Generation archives the pinned Git commits rather than working-tree changes and checks additional source/asset SHA256 values before writing tasks.
@@ -189,7 +189,7 @@ Replace `HARBOR_PYTHON` with that interpreter's executable path. The script chec
 |-------|-------|--------|------|--------------|-----------------------|---------------------|
 | Not run | Not confirmed | Native progression; equal environment weights overall | 0 | 0 | N/A | N/A |
 
-The [revised proposal](parity/proposal.md) samples **18/255 cases (7.06%)** at seed 0 across six environments. The [exact IDs](src/balrog/fixtures/parity_ids.json) retain the ten sanity families and add eight families for navigation, object manipulation, rule changes, coin collection and Boxoban. Both sides use the same BALROG naive agent and proposed DeepSeek V4.1 Flash through 2077ai. The gateway ID and Daytona deployment remain unverified. Ten paired sanity cases are excluded from the three paired 18-case runs (128 total episodes). No supplementary model sweep is planned.
+The [revised proposal](parity/proposal.md) samples **22/255 cases (8.63%)** across six environments. Crafter and NetHack use seeds 0, 1 and 2 each. Other families use seed 0. The [exact IDs](src/balrog/fixtures/parity_ids.json) retain the ten sanity families and add eight families for navigation, object manipulation, rule changes, coin collection and Boxoban. Both sides use the same BALROG naive agent and proposed DeepSeek V4.1 Flash through 2077ai. The gateway ID and Daytona deployment remain unverified. Ten paired sanity cases are excluded from the three paired 22-case runs (152 total episodes). No supplementary model sweep is planned.
 
 The shared public settings template is [`parity/settings.example.json`](parity/settings.example.json). Its exact model ID is a deliberate placeholder. The proposed settings are not approval to run them. Before live experiments, freeze the same supported agent, model ID, decoding parameters, provider endpoint and history settings on both sides. Set model-call limits per environment so they do not truncate native budgets; the original 128-call BabyAI example is insufficient for Crafter or NetHack. Provider credentials belong in the process environment or ignored `.env.local`, never public settings or artifacts.
 

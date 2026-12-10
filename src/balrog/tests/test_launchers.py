@@ -70,6 +70,10 @@ class LauncherTests(unittest.TestCase):
             legacy += launch.select_episodes(env)[0]
         self.assertEqual(sanity, expected["scope"]["sanity_task_ids"])
         self.assertEqual(len(full), 255)
+        for env in ("crafter", "nle"):
+            episodes, _ = launch.select_episodes(env, "parity", selection_plan=PLAN)
+            self.assertEqual([e["seed"] for e in episodes], [0, 1, 2])
+            self.assertEqual([e["seed"] for e in launch.select_episodes(env, "sanity", selection_plan=PLAN)[0]], [0])
         self.assertEqual(len(legacy), 58)
 
     def test_invalid_scope_ids_duplicates_hashes_and_sanity_are_rejected(self):

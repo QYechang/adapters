@@ -109,7 +109,7 @@ def select_episodes(environment, split="sanity", *, selection_plan=None, task_id
         _require(set(sanity) <= set(all_ids), "Unknown task ID in plan sanity")
         _require({available[i]["env_name"] for i in sanity} == set(ENVIRONMENTS) and
                  all(available[i]["seed"] == 0 for i in sanity), "Plan sanity must span six environments at seed 0")
-        _require(scope["parity_task_ids"] == formal and len(formal) == scope["parity_episodes_per_side"] == 18
+        _require(scope["parity_task_ids"] == formal and len(formal) == scope["parity_episodes_per_side"] == 22
                  and set(sanity) <= set(formal) <= set(all_ids), "Plan differs from packaged parity subset")
         global_ids = {"sanity": sanity, "parity": formal, "full": all_ids}[split]
         selected_ids = [i for i in global_ids if available[i]["env_name"] == environment]

@@ -19,10 +19,14 @@
     "textworld-coin-collector-seed-0"
   ],
   "crafter": [
-    "crafter-default-seed-0"
+    "crafter-default-seed-0",
+    "crafter-default-seed-1",
+    "crafter-default-seed-2"
   ],
   "nle": [
-    "nle-nethackchallenge-v0-seed-0"
+    "nle-nethackchallenge-v0-seed-0",
+    "nle-nethackchallenge-v0-seed-1",
+    "nle-nethackchallenge-v0-seed-2"
   ],
   "minihack": [
     "minihack-boxoban-medium-v0-seed-0",

@@ -1,21 +1,23 @@
 # BALROG Parity proposal
 
-**Pending confirmation.** I propose **18 of 255 fixed instances (7.06%)** covering all six environments. I selected seed 0 for each family to cover distinct mechanics, keeping all ten sanity cases. No model scores were used for selection.
+**Pending confirmation.** I propose **22 of 255 fixed instances (8.63%)** covering all six environments. I kept the ten sanity cases and sampled 18 distinct families at seed 0. Crafter and NetHack each have one family, so I added seeds 1 and 2 for both to cover different starting worlds. No model scores were used for selection.
 
-| Environment | Cases | Seed-0 families |
+| Environment | Cases | Families (seed 0 unless specified) |
 |---|---:|---|
 | BabyAI | 4 | GoTo, Pickup, Open, PutNext |
 | Baba Is AI | 6 | GoToWin, MakeWin with and without a distractor rule, two-room GoToWin, break-stop GoToWin with distractor objects, MakeYouMakeWin |
 | TextWorld | 3 | Treasure Hunter, Cooking, Coin Collector |
-| Crafter | 1 | Default |
-| NetHack | 1 | NetHackChallenge |
+| Crafter | 3 | Default (seeds 0, 1, 2) |
+| NetHack | 3 | NetHackChallenge (seeds 0, 1, 2) |
 | MiniHack | 3 | Medium Boxoban, MazeWalk 9×9, Quest Easy |
 
 **Agent and model.** Run BALROG's pinned text-only `naive` agent directly and via Harbor's `balrog-native` bridge on Daytona. Use DeepSeek V4.1 Flash via 2077ai on both sides. Confirm the gateway ID (candidate `deepseek-flash`) and thinking mode first. Match prompts, temperature 1, 8,192 output tokens, 16 text observations, native action limits, timeouts and scoring.
 
-**Schedule.** Start with 10 sanity tasks per side, excluded from statistics. Run all 18 cases once on both sides, inspect the pair, then complete two more paired runs. That gives **108 formal episodes and 20 sanity episodes**. No additional CLI sweep is scheduled.
+**Schedule.** Start with 10 sanity tasks per side, excluded from statistics. Run all 22 cases once on both sides, inspect the pair, then complete two more paired runs. That gives **132 formal episodes and 20 sanity episodes (152 total)**. No additional CLI sweep is scheduled.
 
-**Estimated model cost.** Assuming 100 calls per episode averaging 2,000 input and 200 billed output tokens each, 128 episodes use 25.6M input and 2.56M output tokens. At [DeepSeek's public peak rates](https://api-docs.deepseek.com/quick_start/pricing/) of $0.30/$1.20 per million, that is **$10.75** ($1.68 sanity, $9.07 formal), excluding Daytona. This is a planning scenario. Actual 2077ai rates, reasoning and long games may change it substantially. At these rates 1,000 extra calls add $0.84. NLE allows 100,000 actions. Check usage during sanity and pause before scaling if projected costs exceed the agreed budget.
+**Estimated API cost including sanity.** I budgeted 75 calls per episode for 112 shorter games, 500 for each of 20 Crafter games and 1,000 for each of 20 NetHack games. These planning assumptions give 38,400 calls. At 2,000 input and 200 billed output tokens per call and [DeepSeek's public peak rates](https://api-docs.deepseek.com/quick_start/pricing/) of $0.30 per million uncached input and $1.20 per million output tokens, the estimate is **$32.26** ($3.53 sanity and $28.73 formal), excluding Daytona.
+
+The previous flat assumption of 100 calls per game gives $12.77. If NetHack averages 10,000 calls and other assumptions hold, the estimate rises to $183.46. These scenarios are unmeasured and do not cap native steps. Verify 2077ai pricing and track billed tokens including reasoning and retries during sanity. Pause if the projected spend exceeds the agreed budget and retain incomplete trials separately.
 
 **Comparison.** Average native progression within each environment, then weight the six means equally. Report raw scores and mean ± sample SEM over three runs per side. Report paired-run MSE (mean of the three squared score differences) and check run-score range overlap overall and by environment. Investigate disjoint ranges or uninformative scores before rerunning. Preserve logs, submissions and grades. Infrastructure failures remain separate from game scores.
 
@@ -23,7 +25,7 @@ Could you confirm this scope, the exact model ID and the API budget, and provide
 
 ## Reproduction
 
-See [exact IDs](../src/balrog/fixtures/parity_ids.json), [plan](plan.proposed.json) and [settings](settings.proposed.json). The original 255-case manifests remain intact. The seed-0 sample covers interaction types and does not estimate variability across seeds. The ten sanity families are listed in the plan. Formal runs start with fresh histories and new output paths.
+See [exact IDs](../src/balrog/fixtures/parity_ids.json), [plan](plan.proposed.json) and [settings](settings.proposed.json). The original 255-case manifests remain intact. All three repetitions use the same fixed seeds. SEM measures variation across runs on this sample. The ten sanity families are listed in the plan. Formal runs start with fresh histories and new output paths.
 
 From the adapter directory, use the locked Harbor interpreter and pinned sources described in the README.
 

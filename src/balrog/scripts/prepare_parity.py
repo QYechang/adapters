@@ -48,7 +48,7 @@ def prepare(args):
         for env in ENVIRONMENTS
     }
     ids = [e["task_id"] for episodes, _ in selected.values() for e in episodes]
-    if len(ids) != len(set(ids)) or len(ids) != {"sanity": 10, "parity": 18}[split]:
+    if len(ids) != len(set(ids)) or len(ids) != {"sanity": 10, "parity": 22}[split]:
         raise ValueError("This preparation command requires the declared unique tasks")
     # Validate the installed JobConfig and version before creating any outputs.
     version = harbor_version()
